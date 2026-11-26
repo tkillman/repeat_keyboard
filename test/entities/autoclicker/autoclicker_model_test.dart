@@ -41,8 +41,9 @@ void main() {
     expect(settings.expectedCount, 12);
   });
 
-  testWidgets('does not start when the maximum interval is below the minimum',
-      (tester) async {
+  testWidgets('does not start when the maximum interval is below the minimum', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: HomePage()));
 
     final fields = find.byType(TextField);
@@ -51,43 +52,50 @@ void main() {
     await tester.tap(find.text('시작 (시뮬레이션)'));
     await tester.pump();
 
-    expect(find.text('최대 반복 주기는 최소 반복 주기 이상이어야 합니다.'),
-        findsOneWidget);
+    expect(find.text('최대 반복 주기는 최소 반복 주기 이상이어야 합니다.'), findsOneWidget);
   });
 
-  testWidgets('shows an approximate count and possible range for a random interval',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+  testWidgets(
+    'shows an approximate count and possible range for a random interval',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: HomePage()));
 
-    expect(find.text('약 240회 (180~360회)'), findsOneWidget);
-  });
+      expect(find.text('약 240회 (180~360회)'), findsOneWidget);
+    },
+  );
 
-  testWidgets('shows a reset button for returning the execution state to idle',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+  testWidgets(
+    'shows a reset button for returning the execution state to idle',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: HomePage()));
 
-    expect(find.text('실행 상태 초기화'), findsOneWidget);
-  });
+      expect(find.text('실행 상태 초기화'), findsOneWidget);
+    },
+  );
 
-  testWidgets('simulates a fixed five-second interval without an extra final click',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+  testWidgets(
+    'simulates a fixed five-second interval without an extra final click',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: HomePage()));
 
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), '1');
-    await tester.enterText(fields.at(1), '5');
-    await tester.enterText(fields.at(2), '5');
-    await tester.tap(find.text('시작 (시뮬레이션)'));
-    await tester.pump();
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), '1');
+      await tester.enterText(fields.at(1), '5');
+      await tester.enterText(fields.at(2), '5');
+      await tester.tap(find.text('시작 (시뮬레이션)'));
+      await tester.pump();
 
-    for (var second = 0; second < 55; second++) {
-      await tester.pump(const Duration(seconds: 1));
-    }
+      for (var second = 0; second < 55; second++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
 
-    expect(find.text('실행 횟수: 12회 (예상 12~12회)'), findsOneWidget);
-  });
+      expect(find.text('실행 횟수: 12회 (예상 12~12회)'), findsOneWidget);
+    },
+  );
 
-  testWidgets('keeps the running summary inside a narrow screen', (tester) async {
+  testWidgets('keeps the running summary inside a narrow screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -100,8 +108,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('leaves extra space below content for system navigation',
-      (tester) async {
+  testWidgets('leaves extra space below content for system navigation', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: HomePage()));
 
     final scrollView = tester.widget<SingleChildScrollView>(
@@ -115,8 +124,10 @@ void main() {
   testWidgets('defaults the press angle input to 75 degrees', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: HomePage()));
 
-    final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
-    expect(fields, hasLength(5));
+    final fields = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .toList();
+    expect(fields, hasLength(6));
     expect(fields.last.controller!.text, '75');
   });
 }

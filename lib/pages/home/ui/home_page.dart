@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'dart:math';
 
@@ -24,7 +24,10 @@ class _HomePageState extends State<HomePage> {
       TextEditingController(text: '5');
   final TextEditingController _intervalMaxSecondsController =
       TextEditingController(text: '10');
-  final TextEditingController _holdSecondsController = TextEditingController(
+  final TextEditingController _holdMinSecondsController = TextEditingController(
+    text: '1',
+  );
+  final TextEditingController _holdMaxSecondsController = TextEditingController(
     text: '1',
   );
   final TextEditingController _pressAngleController = TextEditingController(
@@ -80,7 +83,8 @@ class _HomePageState extends State<HomePage> {
     _totalMinutesController.dispose();
     _intervalMinSecondsController.dispose();
     _intervalMaxSecondsController.dispose();
-    _holdSecondsController.dispose();
+    _holdMinSecondsController.dispose();
+    _holdMaxSecondsController.dispose();
     _pressAngleController.dispose();
     super.dispose();
   }
@@ -91,8 +95,16 @@ class _HomePageState extends State<HomePage> {
         double.tryParse(_intervalMinSecondsController.text) ?? 5.0,
     intervalMaxSeconds:
         double.tryParse(_intervalMaxSecondsController.text) ?? 10.0,
-    holdSeconds: double.tryParse(_holdSecondsController.text) ?? 1.0,
+    holdSeconds: _averageHoldSeconds,
   );
+
+  double get _holdMinSeconds =>
+      double.tryParse(_holdMinSecondsController.text) ?? 0.2;
+  double get _holdMaxSeconds =>
+      double.tryParse(_holdMaxSecondsController.text) ?? _holdMinSeconds;
+  double get _averageHoldSeconds => (_holdMinSeconds + _holdMaxSeconds) / 2;
+  bool get _isHoldRangeValid =>
+      _holdMinSeconds >= 0.05 && _holdMaxSeconds >= _holdMinSeconds;
 
   int get _pressAngle =>
       (int.tryParse(_pressAngleController.text) ?? 75).clamp(0, 180).toInt();
@@ -103,6 +115,14 @@ class _HomePageState extends State<HomePage> {
     if (_runStatus.isIdle && !settings.isIntervalRangeValid) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('최대 반복 주기는 최소 반복 주기 이상이어야 합니다.')),
+      );
+      return;
+    }
+    if (_runStatus.isIdle && !_isHoldRangeValid) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('키 누름 시간은 최소 0.05초이며, 최대값은 최소값 이상이어야 합니다.'),
+        ),
       );
       return;
     }
@@ -119,7 +139,8 @@ class _HomePageState extends State<HomePage> {
             'totalMin': _settings.totalMinutes,
             'intervalMinSec': settings.intervalMinSeconds,
             'intervalMaxSec': settings.intervalMaxSeconds,
-            'holdSec': _settings.holdSeconds,
+            'holdMinSec': _holdMinSeconds,
+            'holdMaxSec': _holdMaxSeconds,
             'pressAngle': _pressAngle,
           });
           _startConfirmationTimer?.cancel();
@@ -451,17 +472,19 @@ class _HomePageState extends State<HomePage> {
                   ),
                   elevation: 0,
                 ),
-                icon: Icon(_runStatus.isStartPending
-                    ? Icons.hourglass_top_rounded
-                    : (_isRunning
-                        ? Icons.stop_rounded
-                        : Icons.play_arrow_rounded)),
+                icon: Icon(
+                  _runStatus.isStartPending
+                      ? Icons.hourglass_top_rounded
+                      : (_isRunning
+                            ? Icons.stop_rounded
+                            : Icons.play_arrow_rounded),
+                ),
                 label: Text(
                   _runStatus.isStartPending
                       ? '기기 시작 확인 중...'
                       : (_isRunning
-                          ? (isConnected ? '오토클리커 중지' : '중지 (시뮬레이션)')
-                          : (isConnected ? '오토클리커 시작' : '시작 (시뮬레이션)')),
+                            ? (isConnected ? '오토클리커 중지' : '중지 (시뮬레이션)')
+                            : (isConnected ? '오토클리커 시작' : '시작 (시뮬레이션)')),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -513,8 +536,14 @@ class _HomePageState extends State<HomePage> {
                   ),
                   const SizedBox(height: 20),
                   _buildNumberField(
-                    label: '키 누르고 있는 시간 (초)',
-                    controller: _holdSecondsController,
+                    label: '최소 키 누름 시간 (초)',
+                    controller: _holdMinSecondsController,
+                    enabled: !_isRunning,
+                  ),
+                  const SizedBox(height: 20),
+                  _buildNumberField(
+                    label: '최대 키 누름 시간 (초)',
+                    controller: _holdMaxSecondsController,
                     enabled: !_isRunning,
                   ),
                   const SizedBox(height: 20),
