@@ -536,16 +536,6 @@ class _HomePageState extends State<HomePage> {
                     controller: _holdMaxSecondsController,
                     enabled: !_isRunning,
                   ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    '첫 입력은 즉시 시작됩니다.',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    '키 누름 시간이 반복 주기보다 길면 실제 반복 주기는 더 길어질 수 있습니다.',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
-                  ),
                   const SizedBox(height: 20),
                   _buildNumberField(
                     label: '키 누름 회전각도 (도)',
@@ -656,6 +646,11 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 12),
                   Text(
                     '첫 입력은 즉시 시작하며, 예상 횟수는 랜덤 주기 범위의 평균값을 기준으로 계산합니다.',
+                    style: TextStyle(color: Colors.grey[500], fontSize: 11),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '키 누름 시간이 반복 주기보다 길면 실제 반복 주기는 더 길어질 수 있습니다.',
                     style: TextStyle(color: Colors.grey[500], fontSize: 11),
                   ),
                 ],
