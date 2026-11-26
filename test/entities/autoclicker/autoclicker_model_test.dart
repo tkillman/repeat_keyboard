@@ -130,4 +130,16 @@ void main() {
     expect(fields, hasLength(6));
     expect(fields.last.controller!.text, '75');
   });
+
+  testWidgets('explains that a long hold can exceed the repeat period', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+
+    expect(find.text('첫 입력은 즉시 시작됩니다.'), findsOneWidget);
+    expect(
+      find.text('키 누름 시간이 반복 주기보다 길면 실제 반복 주기는 더 길어질 수 있습니다.'),
+      findsOneWidget,
+    );
+  });
 }

@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'dart:math';
 
@@ -103,8 +103,6 @@ class _HomePageState extends State<HomePage> {
   double get _holdMaxSeconds =>
       double.tryParse(_holdMaxSecondsController.text) ?? _holdMinSeconds;
   double get _averageHoldSeconds => (_holdMinSeconds + _holdMaxSeconds) / 2;
-  bool get _isHoldRangeValid =>
-      _holdMinSeconds >= 0.05 && _holdMaxSeconds >= _holdMinSeconds;
 
   int get _pressAngle =>
       (int.tryParse(_pressAngleController.text) ?? 75).clamp(0, 180).toInt();
@@ -115,14 +113,6 @@ class _HomePageState extends State<HomePage> {
     if (_runStatus.isIdle && !settings.isIntervalRangeValid) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('최대 반복 주기는 최소 반복 주기 이상이어야 합니다.')),
-      );
-      return;
-    }
-    if (_runStatus.isIdle && !_isHoldRangeValid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('키 누름 시간은 최소 0.05초이며, 최대값은 최소값 이상이어야 합니다.'),
-        ),
       );
       return;
     }
@@ -545,6 +535,16 @@ class _HomePageState extends State<HomePage> {
                     label: '최대 키 누름 시간 (초)',
                     controller: _holdMaxSecondsController,
                     enabled: !_isRunning,
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    '첫 입력은 즉시 시작됩니다.',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '키 누름 시간이 반복 주기보다 길면 실제 반복 주기는 더 길어질 수 있습니다.',
+                    style: TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                   const SizedBox(height: 20),
                   _buildNumberField(
